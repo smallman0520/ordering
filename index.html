@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>安安呷咱等訂餐</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff8ec;color:#3b2a1e;font-family:"Microsoft JhengHei",sans-serif;font-size:18px}header{background:#17365d;color:#fff;padding:20px;text-align:center}header h1{margin:0;font-size:34px}header p{margin:6px}.wrap{max-width:900px;margin:auto;padding:14px}.tabs,.cats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{font:inherit;border:2px solid #8a5a2b;background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer}button.on{background:#f2b705;font-weight:700}.cat{color:#7a3b12;font-size:26px;margin:24px 0 8px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.item{text-align:left;display:flex;justify-content:space-between;gap:8px}.item small{display:block;color:#b33}.price{color:#c0392b;font-weight:700;white-space:nowrap}.bar{position:sticky;bottom:0;background:#17365d;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}.bar button{background:#f2b705;border:0;font-weight:700}dialog{border:0;border-radius:16px;max-width:560px;width:94%;max-height:92vh;overflow:auto}label{display:block;margin:10px 0}input,select{font:inherit;padding:10px;width:100%;margin-top:5px}.opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{border:1px solid #aaa;border-radius:9px;padding:8px}.opts input{width:auto}.combo{background:#eef7d6;border:2px solid #7aa33a;padding:12px;border-radius:12px}.combo h3{color:#c0392b;margin:0}.line{border-bottom:1px solid #ddd;padding:10px 0}.err{color:#c00}.ok{color:#087f23;font-weight:700}
+</style></head><body><header><h1>安安「呷咱等」早午餐</h1><p>彰化縣埔心鄉太平村中山路49號・04-8222579</p><p>平日06:20–10:30・假日06:20–11:30｜下午抓餅週一至週五15:00–18:00</p></header>
+<main class="wrap"><div class="tabs"><button id="morning" class="on">早餐</button><button id="afternoon">下午抓餅</button></div><div id="menu"></div>
+<section><h2>購物車</h2><div id="cart">尚未點餐</div><h3 id="total"></h3></section>
+<section><h2>結帳</h2><div class="tabs" id="types"><button data-t="內用" class="on">內用</button><button data-t="外帶">外帶</button><button data-t="預訂">預訂</button></div>
+<label id="tableWrap">桌號<input id="tableNo" inputmode="numeric"></label>
+<label id="nameWrap" hidden>姓名<input id="customer"></label><label id="phoneWrap" hidden>電話<input id="phone" inputmode="tel"></label>
+<label id="pickupWrap" hidden>取餐時間<input id="pickup" type="datetime-local"></label><p id="msg"></p></section></main>
+<div class="bar"><span id="barTotal">共0份・$0</span><button id="submit">送出訂單</button></div>
+<dialog id="dlg"><h2 id="dTitle"></h2><div id="dBody"></div><p id="dPrice"></p><button id="add">加入購物車</button> <button onclick="dlg.close()">取消</button></dialog>
+<script src="menu.js"></script><script>
+let period='morning',type='內用',cart=[],current=null;
+const $=id=>document.getElementById(id), money=n=>'$'+n;
+const COMBOS={A:['熱狗＋飲料',35],B:['歐姆蛋＋飲料',35],C:['薯條＋飲料',45],D:['薯餅＋飲料',45],E:['雞塊＋飲料',50],F:['薯泥沙拉盒（無飲料）',50]};
+function optsFor(m){let o=[];const add=(n,p=0)=>o.push([n,p]);
+ if(m.kind==='bread'){if(!m.name.startsWith('嫩蛋花生培根'))add('加蛋',10);add('加起司',10);if(m.cat==='吐司'||m.cat==='法國吐司')add('切邊');add('不加生菜');add('不加沙拉');add('不加醬');if(m.name.startsWith('巧克力卡啦雞')){add('原味卡拉');add('辣味卡拉')}}
+ else if(m.kind==='pancake'){add('加起司',10);add('加醬油');add('加番茄醬');add('加甜辣醬');add('加胡椒');add('不要切')}
+ else if(m.kind==='sauce'){add('加醬油');add('加番茄醬');add('加甜辣醬')}
+ else if(m.kind==='pot')add('加沙茶',5);
+ else if(m.kind==='noodle'){add('加蛋',10);add('加里肌豬排',15)}
+ else if(m.kind==='fried'){add('加胡椒');add('附番茄醬')}
+ return o}
+function eligible(m,base){return period==='morning'&&!['drink','addon','fried','group','spread'].includes(m.kind)&&base>=40}
+function renderMenu(){let list=MENU.filter(m=>period==='morning'||m.aft);let cats=[...new Set(list.map(m=>m.cat))];
+ $('menu').innerHTML=cats.map(c=>`<h2 class="cat">□ ${c}</h2><div class="grid">${list.filter(m=>m.cat===c).map(m=>`<button class="item" onclick="openItem(${MENU.indexOf(m)})"><span>□ ${m.name}${m.tag?`<small>${m.tag}</small>`:''}</span><span class="price">${money(m.price)}</span></button>`).join('')}</div>`).join('')}
+function openItem(i){current=MENU[i];$('dTitle').textContent=current.name+' '+money(current.price);let h='';
+ if(current.kind==='drink')h+='<p>溫度</p><div class="opts"><label><input type="radio" name="temp" value="溫的" checked>溫的</label><label><input type="radio" name="temp" value="去冰">去冰</label></div>';
+ let os=optsFor(current);if(os.length)h+='<p>客製選項</p><div class="opts">'+os.map(([n,p],j)=>`<label><input type="checkbox" class="opt" data-n="${n}" data-p="${p}" ${n==='原味卡拉'?'checked':''}>${n}${p?' +'+p:''}</label>`).join('')+'</div>';
+ h+='<label>數量<input id="qty" type="number" min="1" value="1"></label><div id="comboBox"></div>';$('dBody').innerHTML=h;
+ document.querySelectorAll('.opt,#qty').forEach(e=>e.onchange=updateDlg);updateDlg();dlg.showModal()}
+function selectedOpts(){return [...document.querySelectorAll('.opt:checked')].map(e=>({name:e.dataset.n,price:+e.dataset.p}))}
+function comboDrinks(){return MENU.filter(m=>m.kind==='drink'&&m.price>=20)}
+function updateDlg(){let base=current.price+selectedOpts().reduce((s,o)=>s+o.price,0),box=$('comboBox');
+ if(eligible(current,base)&&!box.innerHTML){box.innerHTML=`<div class="combo"><h3>加料滿40元／可升級套餐</h3><label>套餐<select id="combo"><option value="">不升級</option>${Object.entries(COMBOS).map(([k,v])=>`<option value="${k}">${k}餐 ${v[0]} +${v[1]}</option>`).join('')}</select></label><div id="comboDetail"></div></div>`;$('combo').onchange=updateDlg}
+ if(box.innerHTML&&!eligible(current,base))box.innerHTML='';
+ let extra=0,c=$('combo')?.value;
+ if(c){extra=COMBOS[c][1];let d=$('comboDetail');
+  if(c!=='F'&&!d.innerHTML)d.innerHTML=`<label>套餐飲料（20元以上，折5元已含）<select id="comboDrink">${comboDrinks().map(m=>`<option value="${m.name}" data-p="${m.price}">${m.name} ${m.price>20?'補'+(m.price-20):'不用補錢'}</option>`).join('')}</select></label><div class="opts"><label><input type="radio" name="ctemp" value="溫的" checked>溫的</label><label><input type="radio" name="ctemp" value="去冰">去冰</label></div>`;
+  if(c==='F')d.innerHTML='';
+  if(c==='B'&&!$('boxOpt'))d.innerHTML+='<label id="boxOpt"><input type="checkbox" id="box">歐姆蛋另外裝點心盒 +5（不勾直接加進餐點內）</label>';
+  if(c!=='B')$('boxOpt')?.remove();
+  if(c!=='F')extra+=+$('comboDrink').selectedOptions[0].dataset.p-20;
+  if($('box')?.checked)extra+=5;
+  document.querySelectorAll('#comboDrink,#box').forEach(e=>e.onchange=updateDlg)}
+ let qty=+$('qty').value||1;$('dPrice').textContent=`單份 ${money(base+extra)}・共 ${money((base+extra)*qty)}`;return{base,extra,qty}}
+$('add').onclick=()=>{let u=updateDlg(),opts=selectedOpts(),c=$('combo')?.value||'';
+ if(current.name.startsWith('巧克力卡啦雞')&&opts.filter(o=>o.name.includes('卡拉')).length!==1){alert('巧克力卡啦雞請選原味或辣味其中一種');return}
+ let combo=c?{code:c,name:COMBOS[c][0],drink:c==='F'?'':$('comboDrink').value,temp:c==='F'?'':document.querySelector('[name=ctemp]:checked').value,box:!!$('box')?.checked}:null;
+ cart.push({name:current.name,cat:current.cat,options:opts,temp:current.kind==='drink'?document.querySelector('[name=temp]:checked').value:'',combo,unitPrice:u.base+u.extra,qty:u.qty});dlg.close();renderCart()};
+function renderCart(){let total=cart.reduce((s,x)=>s+x.unitPrice*x.qty,0),count=cart.reduce((s,x)=>s+x.qty,0);
+ $('cart').innerHTML=cart.length?cart.map((x,i)=>`<div class="line">${x.name} ×${x.qty} ${money(x.unitPrice*x.qty)}<br><small>${[...x.options.map(o=>o.name),x.temp,x.combo?x.combo.code+'餐 '+x.combo.name+' '+x.combo.drink+' '+x.combo.temp+(x.combo.box?' 歐姆蛋盒裝':''):''].filter(Boolean).join('、')}</small> <button onclick="cart.splice(${i},1);renderCart()">刪除</button></div>`).join(''):'尚未點餐';
+ $('total').textContent=cart.length?`共${count}份・總共 ${money(total)}`:'';$('barTotal').textContent=`共${count}份・${money(total)}`;return{total,count}}
+$('morning').onclick=()=>setPeriod('morning');$('afternoon').onclick=()=>setPeriod('afternoon');
+function setPeriod(p){period=p;$('morning').classList.toggle('on',p==='morning');$('afternoon').classList.toggle('on',p==='afternoon');renderMenu()}
+document.querySelectorAll('#types button').forEach(b=>b.onclick=()=>{type=b.dataset.t;document.querySelectorAll('#types button').forEach(x=>x.classList.toggle('on',x===b));$('tableWrap').hidden=type!=='內用';$('nameWrap').hidden=$('phoneWrap').hidden=type==='內用';$('pickupWrap').hidden=type!=='預訂'});
+$('submit').onclick=async()=>{let{total,count}=renderCart(),msg=$('msg');msg.className='';
+ if(!count){msg.textContent='請先點餐';msg.className='err';return}
+ if(type==='內用'&&!$('tableNo').value.trim()){msg.textContent='請填桌號';msg.className='err';return}
+ if(type!=='內用'&&(!$('customer').value.trim()||!$('phone').value.trim())){msg.textContent='請填姓名與電話';msg.className='err';return}
+ if(type==='預訂'&&!$('pickup').value){msg.textContent='請選取餐時間';msg.className='err';return}
+ let items=[];cart.forEach(x=>{for(let i=0;i<x.qty;i++)items.push({...x,qty:1})});
+ let code=new Date().toISOString().slice(5,10).replace('-','')+'-'+Math.floor(1000+Math.random()*9000);
+ let body={code,type,customer:type==='內用'?null:$('customer').value.trim(),phone:type==='內用'?null:$('phone').value.trim(),table_no:type==='內用'?$('tableNo').value.trim():null,pickup:type==='預訂'?$('pickup').value:null,items,total,status:'new'};
+ $('submit').disabled=true;msg.textContent='送出中…';
+ try{let r=await fetch(SUPABASE_URL+'/rest/v1/orders',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(await r.text());msg.textContent=`訂單已送出，編號 ${code}，共${count}份，總共 ${money(total)}`;msg.className='ok';cart=[];renderCart()}
+ catch(e){msg.textContent='送出失敗，請再試一次或撥04-8222579';msg.className='err'}
+ $('submit').disabled=false};
+renderMenu();renderCart();
+</script></body></html>
