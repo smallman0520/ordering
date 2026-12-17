@@ -92,7 +92,7 @@ input,select{font:inherit;padding:11px;width:100%;margin-top:5px;border:2px soli
 <section><h2>結帳</h2><div class="tabs" id="types"><button data-t="內用" class="on">內用</button><button data-t="外帶">外帶</button><button data-t="預訂">預訂</button></div>
 <label id="tableWrap">桌號<input id="tableNo" inputmode="numeric"></label>
 <label id="nameWrap" hidden>姓名<input id="customer"></label><label id="phoneWrap" hidden>電話<input id="phone" inputmode="tel"></label>
-<label id="pickupWrap" hidden>取餐時間<input id="pickup" type="datetime-local"></label><p id="msg"></p></section><section><h2>查詢訂單</h2><label>訂單編號<input id="qCode" placeholder="例如 1217-001"></label><label>電話<input id="qPhone" inputmode="tel"></label><button id="qBtn" type="button">查詢</button><p id="qMsg"></p></section></main>
+<label id="pickupWrap" hidden>取餐時間<input id="pickup" type="datetime-local"></label><p id="msg"></p></section><section><h2>查詢訂單</h2><label>電話<input id="qPhone" inputmode="tel"></label><button id="qBtn" type="button">查詢</button><p id="qMsg"></p></section></main>
 <div id="toast"></div>
 <div class="bar"><span id="barTotal">共0份・$0</span><button id="submit">送出訂單</button></div>
 <dialog id="dlg"><h2 id="dTitle"></h2><div id="dBody"></div><p id="dPrice"></p><button id="add">加入購物車</button> <button onclick="dlg.close()">取消</button></dialog>
@@ -182,8 +182,8 @@ $('submit').onclick=async()=>{let{total,count}=renderCart(),msg=$('msg');msg.cla
   if(!r.ok)throw new Error(await r.text());msg.textContent=`訂單已送出，編號 ${code}，共${count}份，總共 ${money(total)}`;msg.className='ok';cart=[];renderCart()}
  catch(e){msg.textContent='送出失敗，請再試一次或撥04-8222579';msg.className='err'}
  $('submit').disabled=false};
-$('qBtn').onclick=async()=>{let c=$('qCode').value.trim(),p=$('qPhone').value.trim(),m=$('qMsg');
- if(!c||!p){m.textContent='請填訂單編號和電話';return}
+$('qBtn').onclick=async()=>{let c='',p=$('qPhone').value.trim(),m=$('qMsg');
+ if(!p){m.textContent='請填電話';return}
  m.textContent='查詢中…';
  try{let r=await fetch(SUPABASE_URL+'/rest/v1/rpc/lookup_order',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:c,p_phone:p})});
  let rows=await r.json();
