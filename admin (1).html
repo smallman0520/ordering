@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>呷咱等接單後台</title><style>
+*{box-sizing:border-box}
+body{margin:0;color:#3b2a1e;font-size:19px;line-height:1.45;
+ font-family:"Microsoft JhengHei","PingFang TC",sans-serif;
+ background-color:#fffaf0;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27380%27%20height%3D%27380%27%20viewBox%3D%270%200%20380%20380%27%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%23c9a876%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20opacity%3D%270.38%27%3E%0A%3Cpath%20d%3D%27M40%2078%20q-16-26%2012-34%20q10-12%2026-4%20q16-8%2026%204%20q28%208%2012%2034%20l0%2044%20q0%2010-10%2010%20l-56%200%20q-10%200-10-10%20z%27/%3E%3Cpath%20d%3D%27M56%2066%20q22-14%2044%200%27/%3E%0A%3Cpath%20d%3D%27M210%2060%20q44-30%2088%200%20z%27/%3E%3Cpath%20d%3D%27M206%2074%20q14%2010%2026%200%20q12%2010%2026%200%20q12%2010%2026%200%20q12%2010%2024%200%27/%3E%3Cpath%20d%3D%27M210%2092%20l88%200%20q0%2014-16%2014%20l-56%200%20q-16%200-16-14%27/%3E%0A%3Ccircle%20cx%3D%2786%27%20cy%3D%27212%27%20r%3D%2717%27/%3E%3Cpath%20d%3D%27M52%20196%20q-18%2022%202%2040%20q16%2016%2038%208%20q26%2010%2040-10%20q16-20-2-38%20q-14-18-38-12%20q-26-6-40%2012%27/%3E%0A%3Cpath%20d%3D%27M228%20186%20l52%200%20l-6%2052%20q-1%2010-12%2010%20l-16%200%20q-11%200-12-10%20z%27/%3E%3Cpath%20d%3D%27M280%20196%20q24%202%2020%2020%20q-3%2016-22%2014%27/%3E%3Cpath%20d%3D%27M240%20168%20q6-10%200-20%20M262%20168%20q6-10%200-20%27/%3E%0A%3Cpath%20d%3D%27M52%20330%20l10-52%20M74%20334%20l2-60%20M96%20334%20l-4-58%20M116%20330%20l-12-50%27/%3E%3Cpath%20d%3D%27M44%20318%20l84%200%20l-10%2044%20l-64%200%20z%27/%3E%0A%3Cellipse%20cx%3D%27262%27%20cy%3D%27322%27%20rx%3D%2752%27%20ry%3D%2726%27/%3E%3Cpath%20d%3D%27M222%20310%20q40%2022%2080%200%20M230%20334%20q32%2016%2064%200%27/%3E%0A%3C/g%3E%3C/svg%3E");background-size:380px 380px}
+header{background:#16283f;color:#fff;padding:20px 14px 16px;text-align:center;border-bottom:6px solid #f28c13}
+header h1{margin:0;font-size:36px;letter-spacing:2px;color:#ffb627;
+ font-family:"DFKai-SB","KaiTi","標楷體",serif;text-shadow:1px 2px 0 #7a3b12}
+header p{margin:5px 0;font-size:17px}
+.wrap{max-width:960px;margin:auto;padding:14px 14px 90px}
+button{font:inherit;cursor:pointer}
+h2.cat,section>h2{color:#6b3a1a;font-size:29px;margin:30px 0 10px;letter-spacing:3px;
+ font-family:"DFKai-SB","KaiTi","標楷體",serif;
+ border-bottom:4px double #6b3a1a;padding-bottom:4px}
+
+.wrap{padding-bottom:40px}
+section{background:rgba(255,253,246,.92);border:2px solid #d8c3a5;border-radius:16px;
+ padding:18px;margin:16px 0}
+section>h2{margin-top:0}
+label{display:block;margin:12px 0;font-weight:700}
+input,textarea{font:inherit;padding:12px;width:100%;margin-top:5px;border:2px solid #c9a876;
+ border-radius:10px;background:#fff;color:#3b2a1e}
+textarea{min-height:84px;resize:vertical}
+#clearAnnounce{background:#fffdf6;color:#c0392b;border:2px solid #c0392b}
+#announceMsg{font-weight:800;color:#087f23}
+button{border:0;border-radius:12px;padding:12px 22px;background:#f28c13;color:#fff;
+ font-size:19px;font-weight:800}
+#logout{background:#fffdf6;color:#16283f;border:2px solid #16283f}
+#status{font-weight:700;color:#6b3a1a}
+.order{background:#fffdf6;border:3px solid #6b3a1a;border-radius:16px;padding:16px;margin:16px 0}
+.order.done{opacity:.55}
+.head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:24px;
+ font-weight:800;color:#16283f;border-bottom:4px double #6b3a1a;padding-bottom:6px}
+.order p{margin:8px 0;color:#6b3a1a;font-weight:700}
+.item{display:block;border-bottom:2px dashed #d8c3a5;padding:12px 2px;font-size:21px;
+ overflow-wrap:anywhere}
+.item input{width:27px;height:27px;vertical-align:-5px;accent-color:#f28c13;margin-right:8px}
+.item.checked{text-decoration:line-through;color:#999}
+.item small{display:block;color:#8a5a2b;margin-left:39px;font-size:17px}
+.order>button{margin-top:12px;width:100%}
+.err{color:#c00;font-weight:700}
+@media(max-width:480px){header h1{font-size:29px}.head{font-size:21px}.item{font-size:19px}}
+</style></head><body><header><h1>安安呷咱等・接單後台</h1></header><main class="wrap">
+<section id="login"><h2>店家登入</h2><label>Email<input id="email" type="email" autocomplete="username"></label><label>密碼<input id="password" type="password" autocomplete="current-password"></label><button id="loginBtn">登入並開啟新單響鈴</button><p id="msg"></p></section>
+<section id="panel" hidden><p><button id="refresh">重新整理</button> <button id="logout">登出</button></p><p id="status"></p><div id="orders"></div></section>
+<section id="announcePanel" hidden><h2>即時公告</h2><label>公告文字（客人頁最上方顯示，例：今日店休、明天晚開）<textarea id="announceText" placeholder="輸入公告內容"></textarea></label><p><button id="saveAnnounce">發布公告</button> <button id="clearAnnounce">清除公告</button></p><p id="announceMsg"></p></section></main>
+<script src="menu.js"></script><script>
+const $=id=>document.getElementById(id);let token=localStorage.getItem('sb_token')||'',refreshToken=localStorage.getItem('sb_refresh')||'',known=new Set(),first=true,audio=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.addEventListener('click',()=>{if(audio&&audio.state==='suspended')audio.resume()});
+function beep(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.25,audio.currentTime+t);g.gain.exponentialRampToValueAtTime(.01,audio.currentTime+t+.2);o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.22)})}catch(e){}}
+async function login(){let r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});
+let d=await r.json();if(!r.ok)throw new Error(d.error_description||d.msg||'登入失敗');token=d.access_token;refreshToken=d.refresh_token||'';localStorage.setItem('sb_token',token);localStorage.setItem('sb_refresh',refreshToken)}
+async function refresh(){if(!refreshToken)return false;let r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refreshToken})});let d=await r.json();if(!r.ok)return false;token=d.access_token;refreshToken=d.refresh_token||refreshToken;localStorage.setItem('sb_token',token);localStorage.setItem('sb_refresh',refreshToken);return true}
+$('loginBtn').onclick=async()=>{try{beep();await login();show()}catch(e){$('msg').textContent=e.message;$('msg').className='err'}};
+$('logout').onclick=()=>{token='';refreshToken='';localStorage.removeItem('sb_token');localStorage.removeItem('sb_refresh');location.reload()};
+function show(){$('login').hidden=true;$('panel').hidden=false;$('announcePanel').hidden=false;load();loadAnnounce();setInterval(load,5000)}
+async function authFetch(url,opt={}){opt.headers={...(opt.headers||{}),apikey:SUPABASE_KEY,Authorization:'Bearer '+token};
+ let r=await fetch(url,opt);if(r.status===401&&await refresh()){opt.headers.Authorization='Bearer '+token;r=await fetch(url,opt)}return r}
+async function loadAnnounce(){try{let r=await authFetch(SUPABASE_URL+'/rest/v1/settings?key=eq.announcement&select=value');
+ if(!r.ok)throw 0;let rows=await r.json();$('announceText').value=rows[0]?.value||''}
+ catch(e){$('announceMsg').textContent='公告讀取失敗（settings 資料表可能還沒建）';$('announceMsg').className='err'}}
+async function saveAnnounce(v){let msg=$('announceMsg');msg.className='';msg.textContent='儲存中…';
+ try{let r=await authFetch(SUPABASE_URL+'/rest/v1/settings?on_conflict=key',{method:'POST',
+  headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
+  body:JSON.stringify({key:'announcement',value:v})});
+  if(!r.ok)throw 0;msg.textContent=v?'公告已發布，客人頁重新整理就看得到':'公告已清除'}
+ catch(e){msg.textContent='儲存失敗，請再試一次';msg.className='err'}}
+$('saveAnnounce').onclick=()=>{let v=$('announceText').value.trim();
+ if(!v){$('announceMsg').textContent='先輸入公告文字，或按清除公告';$('announceMsg').className='err';return}saveAnnounce(v)};
+$('clearAnnounce').onclick=()=>{$('announceText').value='';saveAnnounce('')};
+async function load(){if(!token)return;let d=new Date();d.setHours(0,0,0,0);
+let url=SUPABASE_URL+'/rest/v1/orders?select=*&or=(status.eq.new,created_at.gte.'+encodeURIComponent(d.toISOString())+')&order=created_at.asc';
+let r=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token}});
+if(r.status===401){if(await refresh())return load();$('status').textContent='登入已過期，請重新登入';localStorage.removeItem('sb_token');localStorage.removeItem('sb_refresh');$('panel').hidden=true;$('login').hidden=false;return}
+if(!r.ok){$('status').textContent='讀取訂單失敗';return}
+let orders=await r.json();orders.sort((a,b)=>(a.status==='done')-(b.status==='done')||String(a.pickup||a.created_at).localeCompare(String(b.pickup||b.created_at)));let newOnes=orders.filter(o=>o.status==='new'&&!known.has(o.id));
+if(!first&&newOnes.length)beep();orders.forEach(o=>known.add(o.id));first=false;
+$('status').textContent='待出餐與今日共 '+orders.length+' 單・待出餐 '+orders.filter(o=>o.status==='new').length+' 單・更新 '+new Date().toLocaleTimeString('zh-TW');
+$('orders').innerHTML=orders.length?orders.map(renderOrder).join(''):'<p>目前尚無訂單</p>'}
+function checks(id){try{return JSON.parse(localStorage.getItem('checks_'+id)||'[]')}catch(e){return[]}}
+function renderOrder(o){let c=checks(o.id),who=esc(o.type==='內用'?'桌號'+(o.table_no||''):((o.customer||'')+' '+(o.phone||'')));
+return `<article class="order ${o.status==='done'?'done':''}"><div class="head"><span>${who}</span><span>${esc(o.code)}</span></div><p>${new Date(o.created_at).toLocaleString('zh-TW')}${o.pickup?'・取餐 '+o.pickup.replace('T',' '):''}・共${o.items.length}份・總共 $${o.total}</p>${o.items.map((x,i)=>`<label class="item ${c[i]?'checked':''}"><input type="checkbox" ${c[i]?'checked':''} onchange="toggle(${o.id},${i},this.checked)"> ${i+1}. ${esc(x.name)} $${esc(x.unitPrice)}<small>${esc([...(x.options||[]).map(v=>v.name),x.temp,x.combo?x.combo.code+'餐 '+x.combo.name+' '+x.combo.drink+' '+x.combo.temp+(x.combo.box?' 歐姆蛋盒裝':''):''].filter(Boolean).join('、'))}</small></label>`).join('')}${o.status!=='done'?`<button onclick="done(${o.id})">全部完成</button>`:'<b>已完成</b>'}</article>`}
+function toggle(id,i,v){let c=checks(id);c[i]=v;localStorage.setItem('checks_'+id,JSON.stringify(c));load()}
+async function done(id){let r=await fetch(SUPABASE_URL+'/rest/v1/orders?id=eq.'+id,{method:'PATCH',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({status:'done'})});
+if(!r.ok)alert('更新失敗');load()}
+$('refresh').onclick=load;if(token)show();
+</script></body></html>
