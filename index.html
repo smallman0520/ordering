@@ -188,7 +188,7 @@ $('qBtn').onclick=async()=>{let c='',p=$('qPhone').value.trim(),m=$('qMsg');
  try{let r=await fetch(SUPABASE_URL+'/rest/v1/rpc/lookup_order',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:c,p_phone:p})});
  let rows=await r.json();
  if(!rows.length){m.textContent='查不到，請確認電話';return}
- let o=rows[0];m.textContent='訂單 '+o.code+'：'+(o.status==='done'?'已取餐':o.status==='ready'?'已完成，可取餐':'準備中，請稍候')+'・共 $'+o.total+(o.pickup?'・取餐 '+o.pickup.replace('T',' '):'');
+ let o=rows[0];m.textContent='訂單 '+o.code+'：'+(o.status==='done'?'已取餐':o.status==='ready'?'已完成，可取餐':o.status==='accepted'?'店家已接單，準備中':'店家還沒接單，請稍候')+'・共 $'+o.total+(o.pickup?'・取餐 '+o.pickup.replace('T',' '):'');
  }catch(e){m.textContent='查詢失敗，請稍後再試'}};
 async function loadAnnounce(){try{let r=await fetch(SUPABASE_URL+'/rest/v1/settings?key=eq.announcement&select=value',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});
  if(!r.ok)return;let rows=await r.json(),v=(rows[0]?.value||'').trim();
