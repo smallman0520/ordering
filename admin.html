@@ -44,7 +44,7 @@ button{border:0;border-radius:12px;padding:12px 22px;background:#f28c13;color:#f
 <section id="login"><h2>店家登入</h2><label>Email<input id="email" type="email" autocomplete="username"></label><label>密碼<input id="password" type="password" autocomplete="current-password"></label><button id="loginBtn">登入並開啟新單響鈴</button><p id="msg"></p></section>
 <section id="panel" hidden><p><button id="refresh">重新整理</button> <button id="logout">登出</button></p><p id="status"></p><div id="orders"></div></section>
 <section id="announcePanel" hidden><h2>即時公告</h2><label>公告文字（客人頁最上方顯示，例：今日店休、明天晚開）<textarea id="announceText" placeholder="輸入公告內容"></textarea></label><p><button id="saveAnnounce">發布公告</button> <button id="clearAnnounce">清除公告</button></p><p id="announceMsg"></p></section></main>
-<script src="menu.js"></script><script>
+<script>document.write('<script src="menu.js?v='+Date.now()+'"><\/script>')</script><script>
 const $=id=>document.getElementById(id);let token=localStorage.getItem('sb_token')||'',refreshToken=localStorage.getItem('sb_refresh')||'',known=new Set(),first=true,audio=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.addEventListener('click',()=>{if(audio&&audio.state==='suspended')audio.resume()});

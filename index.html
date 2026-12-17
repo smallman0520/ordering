@@ -96,14 +96,14 @@ input,select{font:inherit;padding:11px;width:100%;margin-top:5px;border:2px soli
 <div id="toast"></div>
 <div class="bar"><span id="barTotal">共0份・$0</span><button id="submit">送出訂單</button></div>
 <dialog id="dlg"><h2 id="dTitle"></h2><div id="dBody"></div><p id="dPrice"></p><button id="add">加入購物車</button> <button onclick="dlg.close()">取消</button></dialog>
-<script src="menu.js"></script><script>
+<script>document.write('<script src="menu.js?v='+Date.now()+'"><\/script>')</script><script>
 let period='morning',type='內用',cart=[],current=null;
 const $=id=>document.getElementById(id), money=n=>'$'+n;
 const COMBOS={A:['熱狗＋飲料',35],B:['歐姆蛋＋飲料',35],C:['薯條＋飲料',45],D:['薯餅＋飲料',45],E:['雞塊＋飲料',50],F:['薯泥沙拉盒（無飲料）',50]};
 function optsFor(m){let o=[];const add=(n,p=0)=>o.push([n,p]);
  if(m.kind==='bread'){if(!m.name.startsWith('嫩蛋花生培根'))add('加蛋',10);add('加起司',10);if(m.cat==='吐司'||m.cat==='法國吐司')add('切邊');add('不加生菜');add('不加沙拉');add('不加醬');if(m.name.startsWith('巧克力卡啦雞')){add('原味卡拉');add('辣味卡拉')}}
  else if(m.kind==='pancake'){add('加起司',10);add('加醬油');add('加番茄醬');add('加甜辣醬');add('加胡椒');add('不要切')}
- else if(m.kind==='sauce'){add('加醬油');add('加番茄醬');add('加甜辣醬')}
+ else if(m.kind==='sauce'){add('加蛋',10);add('加醬油');add('加番茄醬');add('加甜辣醬')}
  else if(m.kind==='pot')add('加沙茶',5);
  else if(m.kind==='noodle'){add('加蛋',10);add('加里肌豬排',15)}
  else if(m.kind==='fried'){add('加胡椒');add('附番茄醬')}
@@ -126,6 +126,7 @@ function renderGroupBanner(){$('groupBtns').innerHTML=MENU.map((m,i)=>({m,i})).f
 function renderMenu(){let list=MENU.filter(m=>period==='morning'||m.aft);let cats=[...new Set(list.map(m=>m.cat))].sort((a,b)=>(a==='冷凍團購'?-1:b==='冷凍團購'?1:0));
  $('menu').innerHTML=cats.map(c=>`<h2 class="cat"${c==='冷凍團購'?' id="groupCat"':''}>${c}</h2>${c==='冷凍團購'?'<div class="groupnote">紅龍冷凍雞塊 1kg<br><b>週三結單・週五六取貨</b>，可與餐點一起下單</div>':''}<div class="grid">${list.filter(m=>m.cat===c).map(m=>`<button class="item" onclick="openItem(${MENU.indexOf(m)})"><span class="nm"><span class="box"></span>${m.name}${badges(m.tag)}</span><span class="price" style="color:${CATCOLOR[c]||'#c0392b'}">${money(m.price)}</span></button>`).join('')}</div>`).join('')}
 function openItem(i){current=MENU[i];$('dTitle').textContent=current.name+' '+money(current.price);let h='';
+ if((current.name.startsWith('豆漿（')||current.name.includes('咖啡')))h+='<p>甜度</p><div class="opts"><label><input type="radio" name="sweet" value="微糖" checked>微糖</label><label><input type="radio" name="sweet" value="無糖">無糖</label></div>';
  if(current.kind==='drink')h+='<p>溫度</p><div class="opts"><label><input type="radio" name="temp" value="溫的" checked>溫的</label><label><input type="radio" name="temp" value="去冰">去冰</label></div>';
  let os=optsFor(current);if(os.length)h+='<p>客製選項</p><div class="opts">'+os.map(([n,p],j)=>`<label><input type="checkbox" class="opt" data-n="${n}" data-p="${p}" ${n==='原味卡拉'?'checked':''}>${n}${p?' +'+p:''}</label>`).join('')+'</div>';
  h+='<label>數量<input id="qty" type="number" min="1" value="1"></label><div id="comboBox"></div>';$('dBody').innerHTML=h;
@@ -137,18 +138,18 @@ function updateDlg(){let base=current.price+selectedOpts().reduce((s,o)=>s+o.pri
  if(box.innerHTML&&!eligible(current,base))box.innerHTML='';
  let extra=0,c=$('combo')?.value;
  if(c){extra=COMBOS[c][1];let d=$('comboDetail');
-  if(c!=='F'&&!d.innerHTML)d.innerHTML=`<label>套餐飲料（20元以上，折5元已含）<select id="comboDrink">${comboDrinks().map(m=>`<option value="${m.name}" data-p="${m.price}">${m.name} ${m.price>20?'補'+(m.price-20):'不用補錢'}</option>`).join('')}</select></label><div class="opts"><label><input type="radio" name="ctemp" value="溫的" checked>溫的</label><label><input type="radio" name="ctemp" value="去冰">去冰</label></div>`;
+  if(c!=='F'&&!d.innerHTML)d.innerHTML=`<label>套餐飲料（20元以上，折5元已含）<select id="comboDrink">${comboDrinks().map(m=>`<option value="${m.name}" data-p="${m.price}">${m.name} ${m.price>20?'補'+(m.price-20):'不用補錢'}</option>`).join('')}</select></label><div class="opts" id="csweetWrap" hidden><span>甜度</span><label><input type="radio" name="csweet" value="微糖" checked>微糖</label><label><input type="radio" name="csweet" value="無糖">無糖</label></div><div class="opts"><label><input type="radio" name="ctemp" value="溫的" checked>溫的</label><label><input type="radio" name="ctemp" value="去冰">去冰</label></div>`;
   if(c==='F')d.innerHTML='';
   if(c==='B'&&!$('boxOpt'))d.innerHTML+='<label id="boxOpt"><input type="checkbox" id="box">歐姆蛋另外裝點心盒 +5（不勾直接加進餐點內）</label>';
   if(c!=='B')$('boxOpt')?.remove();
-  if(c!=='F')extra+=+$('comboDrink').selectedOptions[0].dataset.p-20;
+  if(c!=='F'){extra+=+$('comboDrink').selectedOptions[0].dataset.p-20;$('csweetWrap').hidden=!($('comboDrink').value.startsWith('豆漿（')||$('comboDrink').value.includes('咖啡'))}
   if($('box')?.checked)extra+=5;
   document.querySelectorAll('#comboDrink,#box').forEach(e=>e.onchange=updateDlg)}
  let qty=+$('qty').value||1;$('dPrice').textContent=`單份 ${money(base+extra)}・共 ${money((base+extra)*qty)}`;return{base,extra,qty}}
 $('add').onclick=()=>{let u=updateDlg(),opts=selectedOpts(),c=$('combo')?.value||'';
  if(current.name.startsWith('巧克力卡啦雞')&&opts.filter(o=>o.name.includes('卡拉')).length!==1){alert('巧克力卡啦雞請選原味或辣味其中一種');return}
- let combo=c?{code:c,name:COMBOS[c][0],drink:c==='F'?'':$('comboDrink').value,temp:c==='F'?'':document.querySelector('[name=ctemp]:checked').value,box:!!$('box')?.checked}:null;
- cart.push({name:current.name,cat:current.cat,options:opts,temp:current.kind==='drink'?document.querySelector('[name=temp]:checked').value:'',combo,unitPrice:u.base+u.extra,qty:u.qty});dlg.close();renderCart()};
+ let combo=c?{code:c,name:COMBOS[c][0],drink:c==='F'?'':$('comboDrink').value,temp:c==='F'?'':[ ($('comboDrink').value.startsWith('豆漿（')||$('comboDrink').value.includes('咖啡'))?document.querySelector('[name=csweet]:checked').value:'',document.querySelector('[name=ctemp]:checked').value].filter(Boolean).join('・'),box:!!$('box')?.checked}:null;
+ cart.push({name:current.name,cat:current.cat,options:opts,temp:[(current.name.startsWith('豆漿（')||current.name.includes('咖啡'))?document.querySelector('[name=sweet]:checked').value:'',current.kind==='drink'?document.querySelector('[name=temp]:checked').value:''].filter(Boolean).join('・'),combo,unitPrice:u.base+u.extra,qty:u.qty});dlg.close();renderCart()};
 function renderCart(){let total=cart.reduce((s,x)=>s+x.unitPrice*x.qty,0),count=cart.reduce((s,x)=>s+x.qty,0);
  $('cart').innerHTML=cart.length?cart.map((x,i)=>`<div class="line">${x.name} ×${x.qty} ${money(x.unitPrice*x.qty)}<br><small>${[...x.options.map(o=>o.name),x.temp,x.combo?x.combo.code+'餐 '+x.combo.name+' '+x.combo.drink+' '+x.combo.temp+(x.combo.box?' 歐姆蛋盒裝':''):''].filter(Boolean).join('、')}</small> <button onclick="cart.splice(${i},1);renderCart()">刪除</button></div>`).join(''):'尚未點餐';
  $('total').textContent=cart.length?`共${count}份・總共 ${money(total)}`:'';$('barTotal').textContent=`共${count}份・${money(total)}`;return{total,count}}
