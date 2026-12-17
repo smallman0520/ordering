@@ -172,7 +172,7 @@ $('submit').onclick=async()=>{let{total,count}=renderCart(),msg=$('msg');msg.cla
  if(type!=='內用'&&$('phone').value.replace(/\D/g,'').length<8){msg.textContent='電話好像少打了，請再確認';msg.className='err';return}
  if(type==='預訂'&&!$('pickup').value){msg.textContent='請選取餐時間';msg.className='err';return}
  if(!openNow()&&type!=='預訂'){msg.textContent='目前非營業時間，只能預訂隔天';msg.className='err';return}
- if(!openNow()&&type==='預訂'&&new Date($('pickup').value).toDateString()===new Date().toDateString()){msg.textContent='非營業時間請預訂隔天取餐';msg.className='err';return}
+ if(type==='預訂'&&!openNow(new Date($('pickup').value))){msg.textContent='取餐時間不在營業時間內（下午抓餅2027/1/1起週一至週五15:00–18:00）';msg.className='err';return}
  if(type==='預訂'&&new Date($('pickup').value)<new Date(Date.now()-5*60000)){msg.textContent='取餐時間已經過了，請重新選';msg.className='err';return}
  let items=[];cart.forEach(x=>{for(let i=0;i<x.qty;i++)items.push({...x,qty:1})});
  let now=new Date(),code=String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+Math.floor(1000+Math.random()*9000);
