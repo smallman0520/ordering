@@ -42,6 +42,8 @@ h2.cat{scroll-margin-top:122px}
 .box{display:inline-block;width:19px;height:19px;border:2px solid #6b3a1a;border-radius:3px;
  margin-right:9px;vertical-align:-2px;background:#fff}
 .price{font-weight:800;white-space:nowrap;font-size:21px}
+.item .sub{display:block;padding-left:28px;font-size:16px;font-weight:700;color:#8a6a4a;line-height:1.35}
+dialog .dSub{margin:-8px 0 12px;font-size:18px;font-weight:700;color:#8a6a4a}
 .badge{display:inline-block;vertical-align:2px;margin-left:7px;font-size:14px;font-weight:700;line-height:1.5}
 .badge.tui{background:#222;color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center}
 .badge.veg{color:#3e7a2e;border:2px solid #3e7a2e;border-radius:999px;padding:0 9px;background:#f2f8e8}
@@ -146,7 +148,7 @@ function renderGroupBanner(){$('groupBtns').innerHTML=MENU.map((m,i)=>({m,i})).f
 function renderMenu(){let list=MENU.filter(m=>period==='morning'||m.aft);let cats=[...new Set(list.map(m=>m.cat))].sort((a,b)=>(a==='冷凍團購'?-1:b==='冷凍團購'?1:0));
  $('catNav').innerHTML=cats.map((c,i)=>`<button type="button" data-cat="${i}" class="${i===0?'on':''}" onclick="jumpCat(${i})">${c}</button>`).join('');
  $('catNav').scrollLeft=0;requestAnimationFrame(updateCatHint);
- $('menu').innerHTML=cats.map((c,i)=>`<h2 class="cat" id="cat${i}">${c}</h2>${c==='冷凍團購'?'<div class="groupnote">紅龍冷凍雞塊 1kg<br><b>週三結單・週五六取貨</b>，可與餐點一起下單</div>':''}<div class="grid">${list.filter(m=>m.cat===c).map(m=>`<button class="item" onclick="openItem(${MENU.indexOf(m)})"><span class="nm"><span class="box"></span>${m.name}${badges(m.tag)}</span><span class="price" style="color:${CATCOLOR[c]||'#c0392b'}">${money(m.price)}</span></button>`).join('')}</div>`).join('')}
+ $('menu').innerHTML=cats.map((c,i)=>`<h2 class="cat" id="cat${i}">${c}</h2>${c==='冷凍團購'?'<div class="groupnote">紅龍冷凍雞塊 1kg<br><b>週三結單・週五六取貨</b>，可與餐點一起下單</div>':''}<div class="grid">${list.filter(m=>m.cat===c).map(m=>`<button class="item" onclick="openItem(${MENU.indexOf(m)})"><span class="nm"><span class="box"></span>${m.name}${badges(m.tag)}${m.sub?`<span class="sub">${m.sub}</span>`:''}</span><span class="price" style="color:${CATCOLOR[c]||'#c0392b'}">${money(m.price)}</span></button>`).join('')}</div>`).join('')}
 function updateCatHint(){let n=$('catNav');$('catHint').hidden=!(n.scrollWidth>n.clientWidth+4&&n.scrollLeft<n.scrollWidth-n.clientWidth-24)}
 $('catNav').addEventListener('scroll',updateCatHint,{passive:true});addEventListener('resize',updateCatHint);
 function setCatOn(i){document.querySelectorAll('#catNav button').forEach((b,j)=>b.classList.toggle('on',j===i));
@@ -157,7 +159,7 @@ addEventListener('scroll',()=>{if(catSpyTick)return;catSpyTick=true;requestAnima
  let heads=[...document.querySelectorAll('h2.cat')],cur=0;
  heads.forEach((h,i)=>{if(h.getBoundingClientRect().top<=110)cur=i});
  if(heads.length&&!document.querySelector(`#catNav button[data-cat="${cur}"]`)?.classList.contains('on'))setCatOn(cur)})},{passive:true});
-function openItem(i){current=MENU[i];$('dTitle').textContent=current.name+' '+money(current.price);let h='';
+function openItem(i){current=MENU[i];$('dTitle').textContent=current.sub?current.name:current.name+' '+money(current.price);let h=current.sub?`<p class="dSub">${current.sub}</p>`:'';
  if((current.name.startsWith('豆漿（')||current.name.includes('咖啡')))h+='<p>甜度</p><div class="opts"><label><input type="radio" name="sweet" value="微糖" checked>微糖</label><label><input type="radio" name="sweet" value="無糖">無糖</label></div>';
  if(current.kind==='drink')h+='<p>溫度</p><div class="opts"><label><input type="radio" name="temp" value="溫的" checked>溫的</label><label><input type="radio" name="temp" value="去冰">去冰</label></div>';
  let os=optsFor(current);if(os.length)h+='<p>客製選項</p><div class="opts">'+os.map(([n,p],j)=>`<label><input type="checkbox" class="opt" data-n="${n}" data-p="${p}" ${n==='原味卡拉'?'checked':''}>${n}${p?' +'+p:''}</label>`).join('')+'</div>';
