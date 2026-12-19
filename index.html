@@ -90,7 +90,7 @@ input,select{font:inherit;padding:11px;width:100%;margin-top:5px;border:2px soli
 <div class="groupbanner"><div class="inner"><div class="txt"><span class="t">冷凍團購</span> 紅龍冷凍雞塊 1kg<small>週三結單・週五六取貨，可與餐點一起下單</small></div><div class="btns" id="groupBtns"></div></div></div>
 <main class="wrap"><div class="tabs"><button id="morning" class="on">早餐</button><button id="afternoon">下午抓餅</button></div><div id="menu"></div>
 <section><h2>購物車</h2><div id="cart">尚未點餐</div><h3 id="total"></h3></section>
-<section><h2>會員儲值</h2><label>會員手機門號<input id="mPhone" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="09開頭共10碼"></label><button id="mBtn" type="button">查餘額／紀錄</button><p id="mMsg"></p><div id="mHist"></div><label><input type="checkbox" id="mPay"> 用儲值金扣款</label><label>會員4碼密碼（查餘額／扣款都要輸入）<input id="mPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="請輸入4位數字"></label></section>
+<section><h2>會員儲值</h2><label>會員手機門號<input id="mPhone" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="09開頭共10碼"></label><label>會員4碼密碼（查餘額／扣款都要輸入）<input id="mPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="請輸入4位數字"></label><button id="mBtn" type="button">查餘額／紀錄</button><p id="mMsg"></p><div id="mHist"></div><label><input type="checkbox" id="mPay"> 用儲值金扣款</label></section>
 <section><h2>結帳</h2><div class="tabs" id="types"><button data-t="內用" class="on">內用</button><button data-t="外帶">外帶</button><button data-t="預訂">預訂</button></div>
 <label id="tableWrap">桌號<input id="tableNo" inputmode="numeric"></label>
 <label id="nameWrap" hidden>姓名<input id="customer"></label><label id="phoneWrap" hidden>手機門號<input id="phone" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="09開頭共10碼"></label>
@@ -180,7 +180,7 @@ $('submit').onclick=async()=>{let{total,count}=renderCart(),msg=$('msg');msg.cla
  let payPhone=$('mPhone').value.replace(/\D/g,'');
  if($('mPay').checked){if(!validMobile(payPhone)){msg.textContent='儲值扣款請填會員手機門號（09開頭共10碼）';msg.className='err';$('mPhone').focus();return}
   if(!/^\d{4}$/.test($('mPin').value)){msg.textContent='儲值扣款請輸入會員4碼密碼';msg.className='err';return}
-  let mi=await memberInfo(payPhone);if(!mi){msg.textContent='查不到會員，或4碼密碼不對，請確認後再試';msg.className='err';return}
+  let mi=await memberInfo(payPhone);if(!mi){msg.textContent='查詢失敗（連線或系統錯誤），請稍後再試';msg.className='err';return}if(mi.ok===false){msg.textContent=mi.reason==='locked'?'密碼錯誤太多次，已暫時鎖定，請10分鐘後再試':mi.reason==='notfound'?'查不到這個手機門號的會員':'4碼密碼不對，請重新輸入';msg.className='err';return}
   if(mi.balance<total){msg.textContent='儲值餘額不足（餘額 $'+mi.balance+'），請改現金或先儲值';msg.className='err';return}
   let pinOk=await rpc('member_check_pin',{p_phone:payPhone,p_pin:$('mPin').value});if(!pinOk){msg.textContent='會員4碼密碼不對，請重新輸入';msg.className='err';return}}
  let items=[];cart.forEach(x=>{for(let i=0;i<x.qty;i++)items.push({...x,qty:1})});
@@ -207,7 +207,7 @@ async function rpc(fn,body){try{let r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+f
 async function memberInfo(p){return rpc('member_info',{p_phone:p,p_pin:$('mPin').value})}
 async function loadMember(){let p=$('mPhone').value.replace(/\D/g,''),m=$('mMsg');if(!validMobile(p)){m.textContent='請填會員手機門號（09開頭共10碼）';$('mHist').innerHTML='';$('mPhone').focus();return}
  if(!/^\d{4}$/.test($('mPin').value)){m.textContent='查餘額／紀錄請先輸入會員4碼密碼';$('mHist').innerHTML='';$('mPin').focus();return}
- m.textContent='查詢中…';let d=await memberInfo(p);if(!d){m.textContent='查不到會員，或4碼密碼不對，請確認後再試';$('mHist').innerHTML='';return}
+ m.textContent='查詢中…';let d=await memberInfo(p);if(!d){m.textContent='查詢失敗（連線或系統錯誤），請稍後再試';$('mHist').innerHTML='';return}if(d.ok===false){m.textContent=d.reason==='locked'?'密碼錯誤太多次，已暫時鎖定，請10分鐘後再試':d.reason==='notfound'?'查不到這個手機門號的會員，請確認門號':'4碼密碼不對，請重新輸入（錯5次會鎖10分鐘）';$('mHist').innerHTML='';return}
  m.innerHTML='會員 '+(d.name||'')+'・儲值餘額 <b>$'+d.balance+'</b>';
  $('mHist').innerHTML=(d.history||[]).map(h=>'<div class="line">'+new Date(h.created_at).toLocaleString('zh-TW')+'・'+(h.type==='topup'?'儲值 +$'+h.amount:h.type==='refund'?'退回 +$'+h.amount:'扣款 -$'+h.amount)+(h.order_code?'・訂單 '+h.order_code:'')+'・餘額 $'+h.balance_after+'</div>').join('')||'尚無紀錄'}
 $('mBtn').onclick=loadMember;
