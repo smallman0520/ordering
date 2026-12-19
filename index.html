@@ -127,7 +127,7 @@ const $=id=>document.getElementById(id), money=n=>'$'+n;
 const validMobile=v=>/^09\d{8}$/.test(String(v||'').replace(/\D/g,''));
 const COMBOS={A:['熱狗＋飲料',35],B:['歐姆蛋＋飲料',35],C:['薯條＋飲料',45],D:['薯餅＋飲料',45],E:['雞塊＋飲料',50],F:['薯泥沙拉盒（無飲料）',50]};
 function optsFor(m){let o=[];const add=(n,p=0)=>o.push([n,p]);
- if(m.kind==='bread'){if(!m.name.startsWith('嫩蛋花生培根'))add('加蛋',10);add('加起司',10);if(m.cat==='吐司'||m.cat==='法國吐司')add('切邊');add('不加生菜');add('不加沙拉');add('不加醬');if(m.name.startsWith('巧克力卡啦雞')){add('原味卡拉');add('辣味卡拉')}}
+ if(m.kind==='bread'){if(!m.name.startsWith('嫩蛋花生培根'))add('加蛋',10);add('加起司',10);if(m.cat==='吐司')add('切邊');add('不加生菜');add('不加沙拉');add('不加醬');if(m.name.startsWith('巧克力卡啦雞')){add('原味卡拉');add('辣味卡拉')}}
  else if(m.kind==='pancake'){add('加起司',10);add('加醬油');add('加番茄醬');add('加甜辣醬');add('加胡椒');add('不要切')}
  else if(m.kind==='sauce'){add('加蛋',10);add('加醬油');add('加番茄醬');add('加甜辣醬')}
  else if(m.kind==='pot')add('加沙茶',5);
