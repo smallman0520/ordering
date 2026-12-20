@@ -71,15 +71,16 @@ $('saveAnnounce').onclick=()=>{let v=$('announceText').value.trim();
  if(!v){$('announceMsg').textContent='先輸入公告文字，或按清除公告';$('announceMsg').className='err';return}saveAnnounce(v)};
 $('clearAnnounce').onclick=()=>{$('announceText').value='';saveAnnounce('')};
 async function load(){if(!token)return;let d=new Date();d.setHours(0,0,0,0);
-let url=SUPABASE_URL+'/rest/v1/orders?select=*&or=(status.in.(new,accepted,ready),created_at.gte.'+encodeURIComponent(d.toISOString())+')&order=created_at.asc';
+let dv=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');let nd=new Date(d);nd.setDate(nd.getDate()+1);let ndv=nd.getFullYear()+'-'+String(nd.getMonth()+1).padStart(2,'0')+'-'+String(nd.getDate()).padStart(2,'0');
+let url=SUPABASE_URL+'/rest/v1/orders?select=*&or=(status.in.(new,accepted,ready),created_at.gte.'+encodeURIComponent(d.toISOString())+',and(pickup.gte.'+dv+'T00:00,pickup.lt.'+ndv+'T00:00))&order=created_at.asc';
 let r=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token}});
 if(r.status===401){if(await refresh())return load();$('status').textContent='登入已過期，請重新登入';localStorage.removeItem('sb_token');localStorage.removeItem('sb_refresh');$('panel').hidden=true;$('login').hidden=false;return}
 if(!r.ok){$('status').textContent='讀取訂單失敗';return}
 let orders=await r.json();const rank=s=>s==='new'?0:s==='accepted'?1:s==='ready'?2:3;orders.sort((a,b)=>rank(a.status)-rank(b.status)||String(a.pickup||a.created_at).localeCompare(String(b.pickup||b.created_at)));let newOnes=orders.filter(o=>o.status==='new'&&!known.has(o.id));
 if(!first&&newOnes.length)beep();orders.forEach(o=>known.add(o.id));first=false;
-$('status').textContent='還沒接單 '+orders.filter(o=>o.status==='new').length+' 單・準備中 '+orders.filter(o=>o.status==='accepted').length+' 單・可取餐 '+orders.filter(o=>o.status==='ready').length+' 單・今日共 '+orders.length+' 單・更新 '+new Date().toLocaleTimeString('zh-TW');
+let today=orders.filter(o=>o.pickup?String(o.pickup).slice(0,10)===dv:new Date(o.created_at)>=d);
+$('status').textContent='還沒接單 '+orders.filter(o=>o.status==='new').length+' 單・準備中 '+orders.filter(o=>o.status==='accepted').length+' 單・可取餐 '+orders.filter(o=>o.status==='ready').length+' 單・今日共 '+today.length+' 單・更新 '+new Date().toLocaleTimeString('zh-TW');
 
-let today=orders.filter(o=>new Date(o.created_at)>=d);
 let done=today.filter(o=>o.status==='done'),sum=a=>a.reduce((s,o)=>s+o.total,0);
 let byType=t=>today.filter(o=>o.type===t);
 let paidMember=today.filter(o=>(o.items||[]).some(x=>x.pay==='member'));window._revText='今日營收 $'+sum(today)+'（'+today.length+'單，已取餐 $'+sum(done)+'，其中儲值扣款 $'+sum(paidMember)+' 不是今日現金）';$('revenue').innerHTML='<section><h2>今日交易營收明細</h2><p>今日訂單 '+today.length+' 單・總金額 $'+sum(today)+'<br>已取餐 '+done.length+' 單・已收 $'+sum(done)+'<br>未完成 '+(today.length-done.length)+' 單・未收 $'+(sum(today)-sum(done))+'<br>儲值扣款 '+paidMember.length+' 單 $'+sum(paidMember)+'（不是今日現金，勿重複記）<br>內用 '+byType('內用').length+' 單 $'+sum(byType('內用'))+'・外帶 '+byType('外帶').length+' 單 $'+sum(byType('外帶'))+'・預訂 '+byType('預訂').length+' 單 $'+sum(byType('預訂'))+'</p><button onclick="copyRevenue()">複製今日營收到帳本</button> <button onclick="window.print()">列印今日明細</button>'+today.map(o=>'<p>'+esc(o.code)+'・'+esc(o.type)+'・'+(o.status==='done'?'已取餐':o.status==='ready'?'可取餐':o.status==='accepted'?'準備中':'還沒接單')+'・$'+o.total+'</p>').join('')+'</section>';
@@ -94,12 +95,15 @@ if(!r.ok)alert('更新失敗');load()}
 
 async function loadSales(){let dv=$('salesDate').value;if(!dv){let n=new Date();dv=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');$('salesDate').value=dv}
 let start=new Date(dv+'T00:00:00'),end=new Date(start);end.setDate(end.getDate()+1);
-let url=SUPABASE_URL+'/rest/v1/orders?select=*&created_at=gte.'+encodeURIComponent(start.toISOString())+'&created_at=lt.'+encodeURIComponent(end.toISOString())+'&order=created_at.asc';
+let ndv=end.getFullYear()+'-'+String(end.getMonth()+1).padStart(2,'0')+'-'+String(end.getDate()).padStart(2,'0');
+let url=SUPABASE_URL+'/rest/v1/orders?select=*&or=(and(created_at.gte.'+encodeURIComponent(start.toISOString())+',created_at.lt.'+encodeURIComponent(end.toISOString())+'),and(pickup.gte.'+dv+'T00:00,pickup.lt.'+ndv+'T00:00))&order=created_at.asc';
 let r=await authFetch(url);if(!r.ok){$('salesList').innerHTML='<p class="err">查詢失敗，請重新整理再試</p>';return}
 let rows=await r.json(),q=$('salesQ').value.trim();
+rows=rows.filter(o=>o.pickup?String(o.pickup).slice(0,10)===dv:(new Date(o.created_at)>=start&&new Date(o.created_at)<end));
+rows.sort((a,b)=>String(a.pickup||a.created_at).localeCompare(String(b.pickup||b.created_at)));
 if(q)rows=rows.filter(o=>String(o.code||'').includes(q)||String(o.customer||'').includes(q)||String(o.phone||'').includes(q));
-let total=rows.reduce((s,o)=>s+(o.total||0),0);
-$('salesList').innerHTML='<p><b>'+dv+' 共 '+rows.length+' 單・總金額 $'+total+'</b></p>'+(rows.length?rows.map(o=>{let who=o.type==='內用'?'桌號'+(o.table_no||''):((o.customer||'')+' '+(o.phone||''));let member=(o.items||[]).some(x=>x.pay==='member');
+let total=rows.reduce((s,o)=>s+(o.total||0),0),doneRows=rows.filter(o=>o.status==='done'),doneTotal=doneRows.reduce((s,o)=>s+(o.total||0),0);
+$('salesList').innerHTML='<p><b>'+dv+' 共 '+rows.length+' 單・總金額 $'+total+'<br>已取餐 '+doneRows.length+' 單・$'+doneTotal+'</b></p>'+(rows.length?rows.map(o=>{let who=o.type==='內用'?'桌號'+(o.table_no||''):((o.customer||'')+' '+(o.phone||''));let member=(o.items||[]).some(x=>x.pay==='member');
 return '<article class="order"><div class="head"><span>'+esc(o.code)+'・'+esc(o.type)+'</span><span>$'+o.total+'</span></div><p>'+new Date(o.created_at).toLocaleString('zh-TW')+(o.pickup?'・取餐 '+esc(String(o.pickup).replace('T',' ')):'')+'<br>'+esc(who)+'・'+(o.status==='done'?'已取餐':o.status==='ready'?'可取餐':o.status==='accepted'?'準備中':'還沒接單')+'・'+(member?'儲值金扣款':'現金／現場付款')+'</p>'+(o.items||[]).filter(x=>x.pay!=='member').map((x,i)=>'<p style="margin:4px 0">'+(i+1)+'. '+esc(x.name)+' $'+esc(x.unitPrice)+'<small style="display:block;color:#8a5a2b;margin-left:20px">'+esc([...(x.options||[]).map(v=>v.name),x.temp,x.combo?x.combo.code+'餐 '+x.combo.name+' '+x.combo.drink+' '+x.combo.temp+(x.combo.box?' 歐姆蛋盒裝':''):''].filter(Boolean).join('、'))+'</small></p>').join('')+'</article>'}).join(''):'<p>這天沒有訂單</p>')}
 function copyRevenue(){navigator.clipboard.writeText(window._revText||'');alert('已複製，貼到帳本')}function toggleSec(id){let e=$(id);e.hidden=!e.hidden}function calcKey(k){let i=$('calcIn');if(k==='C'){i.value='';$('calcOut').textContent=''}else if(k==='=')calcEq();else i.value+=k}function calcEq(){let v=$('calcIn').value.replace(/×/g,'*').replace(/÷/g,'/').replace(/[^0-9+\-*/.() ]/g,'');try{$('calcOut').textContent='= '+Function('return ('+v+')')()}catch(e){$('calcOut').textContent='算式不對'}}async function memRpc(fn,body){let r=await authFetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json()}
 async function memShow(){let p=$('memPhone').value.replace(/\D/g,''),m=$('memMsg');if(!/^09\d{8}$/.test(p)){m.textContent='請填手機門號（09開頭共10碼）';return}
