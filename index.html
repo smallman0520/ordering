@@ -154,7 +154,7 @@ function dcat(c){return lang==='zh'?c:(CATS[lang][c]||c)}
 function dopt(n){return lang==='zh'?n:(OPTS[lang][n]||n)}
 function dparts(s){return (s||'').split('・').filter(Boolean).map(dopt).join(lang==='zh'?'・':', ')}
 function dcomboName(code,zh){return lang==='zh'?zh:(COMBON[lang][code]||zh)}
-let announceRaw='';
+let announceRaw='',closedSetting=[];
 function renderAnnounce(){$('announceTag').textContent=t('announce');$('announceText').textContent=announceRaw?t('announceNote')+announceRaw:'';$('announce').hidden=!announceRaw}
 function setLang(l){lang=l;try{localStorage.setItem('anz_lang',l)}catch(e){}
  document.documentElement.lang=l==='zh'?'zh-Hant':l;
@@ -255,7 +255,11 @@ $('morning').onclick=()=>setPeriod('morning');$('afternoon').onclick=()=>setPeri
 function setPeriod(p){period=p;$('morning').classList.toggle('on',p==='morning');$('afternoon').classList.toggle('on',p==='afternoon');renderMenu()}
 document.querySelectorAll('#types button').forEach(b=>b.onclick=()=>{type=b.dataset.t;document.querySelectorAll('#types button').forEach(x=>x.classList.toggle('on',x===b));$('tableWrap').hidden=type!=='內用';$('nameWrap').hidden=$('phoneWrap').hidden=type==='內用';$('pickupWrap').hidden=type!=='預訂';renderCart()});
 
-function openNow(d=new Date()){let day=d.getDay(),m=d.getHours()*60+d.getMinutes(),weekend=day===0||day===6;
+function closedDates(){let out=new Set(closedSetting.map(d=>{let a=d.split('-');return (+a[0])+'-'+(+a[1])+'-'+(+a[2])}));if(!announceRaw)return out;let y=new Date().getFullYear();
+announceRaw.split(/[，。；\n]/).forEach(seg=>{if(!/店休|休息|公休/.test(seg))return;let re=/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})|(\d{1,2})[\/月](\d{1,2})日?/g,m;while(m=re.exec(seg)){out.add((m[1]?+m[1]:y)+'-'+(+(m[2]||m[4]))+'-'+(+(m[3]||m[5])))}});
+return out}
+function isClosedDay(d){return closedDates().has(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())}
+function openNow(d=new Date()){if(isClosedDay(d))return false;let day=d.getDay(),m=d.getHours()*60+d.getMinutes(),weekend=day===0||day===6;
  let morning=m>=380&&m<=(weekend?690:630);
  let afternoon=d>=new Date(2027,0,1)&&[1,2,4,5].includes(day)&&m>=900&&m<=1080;
  return morning||afternoon}
@@ -319,7 +323,11 @@ async function loadMember(){let p=$('mPhone').value.replace(/\D/g,''),m=$('mMsg'
 $('mBtn').onclick=loadMember;
 async function loadAnnounce(){try{let r=await fetch(SUPABASE_URL+'/rest/v1/settings?key=eq.announcement&select=value',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});
  if(!r.ok)return;let rows=await r.json(),v=(rows[0]?.value||'').trim();
- announceRaw=v;renderAnnounce()}catch(e){}}
+ announceRaw=v;
+try{let r2=await fetch(SUPABASE_URL+'/rest/v1/settings?key=eq.closed_dates&select=value',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});let rows2=await r2.json();closedSetting=(rows2[0]?.value||'').split(',').filter(Boolean)}catch(e){}
+let future=closedSetting.filter(d=>d>=new Date().toISOString().slice(0,10)).sort();
+if(future.length){let note=future.map(d=>{let a=d.split('-');return (+a[1])+'/'+(+a[2])+'店休'}).join('、');announceRaw=announceRaw?announceRaw+'（'+note+'）':note+'，當天只能預訂隔天'}
+renderAnnounce();applyHours()}catch(e){}}
 setLang(lang);loadAnnounce();setInterval(loadAnnounce,60000);
 document.addEventListener('change',e=>{if(e.target.id==='mPay')$('memberTitle').textContent=e.target.checked?'✓ '+t('payStored'):t('member')});
 </script></body></html>
