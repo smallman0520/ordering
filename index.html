@@ -162,7 +162,7 @@ function dopt(n){return lang==='zh'?n:(OPTS[lang][n]||n)}
 function dparts(s){return (s||'').split('・').filter(Boolean).map(dopt).join(lang==='zh'?'・':', ')}
 function dcomboName(code,zh){return lang==='zh'?zh:(COMBON[lang][code]||zh)}
 let announceRaw='',closedSetting=[];
-function renderAnnounce(){$('announceTag').textContent=t('announce');$('announceText').textContent=announceRaw?t('announceNote')+announceRaw:'';$('announce').hidden=!announceRaw}
+function renderAnnounce(){$('announceTag').textContent=t('announce');$('announceText').style.whiteSpace='pre-line';$('announceText').textContent=announceRaw?t('announceNote')+announceRaw:'';$('announce').hidden=!announceRaw}
 function setLang(l){lang=l;try{localStorage.setItem('anz_lang',l)}catch(e){}
  document.documentElement.lang=l==='zh'?'zh-Hant':l;
  document.querySelectorAll('.langbar button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
@@ -338,7 +338,7 @@ try{let r2=await fetch(SUPABASE_URL+'/rest/v1/settings?key=eq.closed_dates&selec
 let _now=new Date(),_today=_now.getFullYear()+'-'+String(_now.getMonth()+1).padStart(2,'0')+'-'+String(_now.getDate()).padStart(2,'0');
 let future=closedSetting.filter(d=>d>=_today).sort();
 let missing=future.filter(d=>{let a=d.split('-');return !announceRaw.includes((+a[1])+'/'+(+a[2]))&&!announceRaw.includes(a[1]+'/'+a[2])&&!announceRaw.includes(d)});
-if(missing.length){let note=missing.map(d=>{let a=d.split('-');return (+a[1])+'/'+(+a[2])+'店休一日'}).join('、')+'，造成不便，敬請見諒';announceRaw=announceRaw?announceRaw+'\n'+note:note}
+if(missing.length){let note=missing.map(d=>{let a=d.split('-');let w='日一二三四五六'[new Date(+a[0],+a[1]-1,+a[2]).getDay()];return (+a[1])+'/'+(+a[2])+'（'+w+'）店休一日'}).join('、')+'，造成不便，敬請見諒';announceRaw=announceRaw?announceRaw+'\n'+note:note}
 renderAnnounce();applyHours()}catch(e){}}
 setLang(lang);loadAnnounce();setInterval(loadAnnounce,60000);
 document.addEventListener('change',e=>{if(e.target.id==='mPay')$('memberTitle').textContent=e.target.checked?'✓ '+t('payStored'):t('member')});
