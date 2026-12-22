@@ -203,7 +203,7 @@ function hasBlindBox(){return cart.some(x=>x.name==='星巴克達摩小熊盲盒
  renderCart();if(m.name==='星巴克達摩小熊盲盒'){let b=document.querySelector('#types button[data-t="預訂"]');if(b&&type!=='預訂')b.click();toast(t('blindPreorder'))}else toast(t('added',{name:dn(m),m:money(m.price)}))}
 function renderGroupBanner(){$('groupBtns').innerHTML=MENU.map((m,i)=>({m,i})).filter(x=>x.m.cat==='冷凍團購')
  .map(({m,i})=>`<button onclick="addGroup(${i})">${m.name.includes('3包')?t('threePack'):t('singlePack')} ${money(m.price)}・${t('tapAdd')}</button>`).join('')}
-function renderMenu(){let list=MENU.filter(m=>(period==='morning'||m.aft)&&m.cat!=='冷凍團購');let cats=[...new Set(list.map(m=>m.cat))];
+function renderMenu(){let list=MENU.filter(m=>(period==='morning'||m.aft)&&m.cat!=='冷凍團購'&&m.cat!=='限量預購');let cats=[...new Set(list.map(m=>m.cat))];
  $('catNav').innerHTML=cats.map((c,i)=>`<button type="button" data-cat="${i}" class="${i===0?'on':''}" onclick="jumpCat(${i})">${dcat(c)}</button>`).join('');
  $('catNav').scrollLeft=0;requestAnimationFrame(updateCatHint);
  $('menu').innerHTML=cats.map((c,i)=>`<h2 class="cat" id="cat${i}">${dcat(c)}</h2>${c==='冷凍團購'?`<div class="groupnote">${dnName('紅龍冷凍雞塊1kg（單包）').replace(/（單包）| \(1 pack\)| \(1 gói\)/,'')}<br>${t('groupNote')}</div>`:''}<div class="grid">${list.filter(m=>m.cat===c).map(m=>`<button class="item" onclick="openItem(${MENU.indexOf(m)})"><span class="nm"><span class="box"></span>${dn(m)}${badges(m.tag)}${m.sub?`<span class="sub">${dsub(m)}</span>`:''}</span><span class="price" style="color:${CATCOLOR[c]||'#c0392b'}">${money(m.price)}</span></button>`).join('')}</div>`).join('')}
