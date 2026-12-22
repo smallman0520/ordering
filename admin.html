@@ -146,7 +146,7 @@ $('memTopup').onclick=async()=>{let p=$('memPhone').value.replace(/\D/g,''),amt=
  try{let d=await memRpc('member_topup',{p_phone:p,p_name:$('memName').value.trim(),p_amount:amt,p_pin:$('memPin').value});m.textContent=(amt<0?'欠款登記成功':'儲值成功')+'，餘額 $'+d.balance;$('memAmt').value='';$('memPin').value='';memShow()}catch(e){m.textContent='儲值失敗，要先跑會員 SQL'}};
 $('refresh').onclick=load;if(token)show();
 </script>
-<div id="changeModal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:flex;align-items:flex-end;justify-content:center">
+<style>#changeModal[hidden]{display:none!important}</style><div id="changeModal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:flex;align-items:flex-end;justify-content:center">
 <div style="background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px;box-sizing:border-box">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">找零計算</h2><button onclick="closeChange()" style="font-size:22px;padding:8px 16px">✕ 關閉</button></div>
 <p style="font-size:24px">這單總共 <b id="cmTotal"></b></p>
