@@ -142,6 +142,8 @@ input,select{font:inherit;padding:11px;width:100%;margin-top:5px;border:2px soli
 <div class="bar"><button id="viewCart" type="button"><span id="viewCartLabel">🛒 購物車</span><span id="cartBadge">0</span></button><span id="barTotal">共0份・$0</span><button id="submit">送出訂單</button></div>
 <dialog id="dlg"><h2 id="dTitle"></h2><div id="dBody"></div><p id="dPrice"></p><button id="add">加入購物車</button> <button id="cancelBtn" onclick="dlg.close()">取消</button></dialog>
 <script>document.write('<script src="menu.js?v='+Date.now()+'"><\/script>')</script><script>
+const SUPABASE_URL="https://dtddpdfdmvgvvvelpfzx.supabase.co";
+const SUPABASE_KEY="sb_publishable_vJ9FtuGkdc4uJgy9BT3L4A_A9cCiGxP";
 let period='morning',type='內用',cart=[],current=null,editing=-1,readySig='',prevCartCount=0;
 const $=id=>document.getElementById(id), money=n=>'$'+n;
 const validMobile=v=>/^09\d{8}$/.test(String(v||'').replace(/\D/g,''));
