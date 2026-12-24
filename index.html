@@ -135,8 +135,8 @@ input,select{font:inherit;padding:11px;width:100%;margin-top:5px;border:2px soli
 <main class="wrap"><div><div class="tabs"><button id="morning" class="on">早餐</button><button id="afternoon">下午抓餅</button></div><div id="catWrap"><div id="catHint">往右滑看更多分類 →</div><nav id="catNav" aria-label="餐點分類跳轉"></nav></div><div id="menu"></div></div>
 <section id="cartSec"><h2><span id="cartTitle">🛒 購物車</span> <span id="cartCount">0份</span></h2><p class="cartHint" id="cartHint">選好後點「編輯選項」，可改加料、套餐、飲料、溫度和數量。</p><div id="cart">尚未點餐</div><h3 id="total"></h3></section>
 <section id="checkoutSec"><h2 id="checkoutTitle">結帳</h2><div class="tabs" id="types"><button data-t="內用" class="on">內用</button><button data-t="外帶">外帶</button><button data-t="預訂">預訂</button></div>
-<label id="tableWrap"><span id="tableLabel">桌號</span><input id="tableNo" inputmode="numeric"></label>
-<label id="nameWrap" hidden><span id="nameLabel">姓名</span><input id="customer"></label><label id="phoneWrap" hidden><span id="phoneLabel">手機門號</span><input id="phone" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="09開頭共10碼"></label>
+<label id="tableWrap"><span id="tableLabel">桌號</span><input id="tableNo" inputmode="numeric" maxlength="3" pattern="[0-9]*" autocomplete="off" placeholder="例如 1"></label>
+<label id="nameWrap" hidden><span id="nameLabel">姓名</span><input id="customer" maxlength="20" autocomplete="name"></label><label id="phoneWrap" hidden><span id="phoneLabel">手機門號</span><input id="phone" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="09開頭共10碼"></label>
 <label id="pickupWrap" hidden><span id="pickupLabel">取餐時間</span><input id="pickup" type="datetime-local"></label><details id="memberBox" style="border:2px solid #4a7c2f;border-radius:14px;padding:10px 14px;margin:14px 0;background:#f4faee"><summary id="memberTitle" style="font-size:20px;font-weight:800;cursor:pointer;padding:6px 0">會員儲值扣款（點開）</summary><label><span id="mPhoneLabel">會員手機門號</span><input id="mPhone" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="09開頭共10碼"></label><label><span id="mPinLabel">會員4碼密碼（查餘額／扣款都要輸入）</span><input id="mPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="請輸入4位數字"></label><label style="display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;background:#e6f4d7;border:2px solid #4a7c2f;border-radius:12px;padding:14px;margin-top:10px"><input type="checkbox" id="mPay" style="width:30px;height:30px;flex:none"> <span id="mPayLabel">用儲值金扣款</span></label><button id="mBtn" type="button">查餘額／紀錄</button><p id="mMsg"></p><div id="mHist"></div></details><p id="msg"></p></section><section><details><summary id="queryTitle" style="font-size:20px;font-weight:800;cursor:pointer;padding:6px 0">查詢訂單（點開）</summary><label><span id="qPhoneLabel">手機門號</span><input id="qPhone" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="09開頭共10碼"></label><button id="qBtn" type="button">查詢</button><p id="qMsg"></p></details></section>
 </main>
 <div id="toast"></div>
@@ -286,6 +286,7 @@ function checkoutField(){if(type==='內用')return $('tableNo').value.trim()?'':
  if(!$('customer').value.trim())return'customer';
  if(!validMobile($('phone').value))return'phone';
  if(type==='預訂'&&!$('pickup').value)return'pickup';return''}
+$('tableNo').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,3)});
 $('viewCart').onclick=()=>{let c=$('cartSec');c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1400)};
 $('submit').onclick=async()=>{let{total,count}=renderCart(),msg=$('msg');msg.className='';
  if(!count){toast(t('pleaseOrder'));return}
@@ -344,7 +345,7 @@ let missing=future.filter(d=>{let a=d.split('-');return !announceRaw.includes((+
 if(missing.length){let note=missing.map(d=>{let a=d.split('-');let w='日一二三四五六'[new Date(+a[0],+a[1]-1,+a[2]).getDay()];return (+a[1])+'/'+(+a[2])+'（'+w+'）店休一日'}).join('、')+'，造成不便，敬請見諒';announceRaw=announceRaw?announceRaw+'\n'+note:note}
 renderAnnounce();applyHours()}catch(e){$('connWarn').hidden=false}}
 
-const PAGE_VERSION='20261224-3';
+const PAGE_VERSION='20261225-1';
 async function checkVersion(){try{let r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});let t=await r.text();let m=t.match(/PAGE_VERSION='([^']+)'/);if(m&&m[1]!==PAGE_VERSION&&(!cart.length))location.reload()}catch(e){}}
 setInterval(checkVersion,60000);
 setLang(lang);loadAnnounce();setInterval(loadAnnounce,60000);
