@@ -351,7 +351,7 @@ try{let r2=await fetch(SUPABASE_URL+'/rest/v1/settings?key=eq.closed_dates&selec
 let _now=new Date(),_today=_now.getFullYear()+'-'+String(_now.getMonth()+1).padStart(2,'0')+'-'+String(_now.getDate()).padStart(2,'0');
 let future=closedSetting.filter(d=>d>=_today).sort();
 let missing=future.filter(d=>{let a=d.split('-');return !announceRaw.includes((+a[1])+'/'+(+a[2]))&&!announceRaw.includes(a[1]+'/'+a[2])&&!announceRaw.includes(d)});
-if(missing.length){let note=missing.map(d=>{let a=d.split('-');let w='日一二三四五六'[new Date(+a[0],+a[1]-1,+a[2]).getDay()];return (+a[1])+'/'+(+a[2])+'（'+w+'）店休一日'}).join('、')+'，造成不便，敬請見諒';announceRaw=announceRaw?announceRaw+'\n'+note:note}
+if(missing.length){let ds=missing.slice().sort();let groups=[];ds.forEach(d=>{let g=groups[groups.length-1];if(g&&new Date(d)-new Date(g[g.length-1])===864e5)g.push(d);else groups.push([d])});let fmt=d=>{let a=d.split('-');let w='日一二三四五六'[new Date(+a[0],+a[1]-1,+a[2]).getDay()];return (+a[1])+'/'+(+a[2])+'（'+w+'）'};let note=groups.map(g=>g.length===1?fmt(g[0])+'店休一日':fmt(g[0])+'～'+fmt(g[g.length-1])+'店休'+g.length+'日').join('、')+'，造成不便，敬請見諒';announceRaw=announceRaw?announceRaw+'\n'+note:note}
 renderAnnounce();applyHours()}catch(e){$('connWarn').hidden=false}}
 
 const PAGE_VERSION='20261229-6';
