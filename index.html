@@ -179,9 +179,9 @@ function setLang(l){lang=l;try{localStorage.setItem('anz_lang',l)}catch(e){}
  $('memberTitle').textContent=t('member');$('mPhoneLabel').textContent=t('memberPhone');$('mPhone').placeholder=t('phonePh');$('mPinLabel').textContent=t('memberPin');$('mPin').placeholder=t('pinPh');$('mBtn').textContent=t('checkBalance');$('mPayLabel').textContent=t('payStored');
  $('viewCartLabel').textContent='🛒 '+t('cart');$('cancelBtn').textContent=t('cancel');
  if(!openNow()&&$('msg').dataset.closed)$('msg').textContent=t('closedPre2');
- renderAnnounce();renderGroupBanner();renderMenu();renderCart()}
+ renderAnnounce();renderGroupBanner();setPeriod(period);renderCart()}
 
-const COMBOS={A:['熱狗＋飲料',35],B:['歐姆蛋＋飲料',35],C:['薯條＋飲料',45],D:['薯餅＋飲料',45],E:['雞塊＋飲料',50],F:['薯泥沙拉盒（無飲料）',50]};
+const COMBOS={A:['熱狗＋飲料',35],B:['歐姆蛋＋飲料',35],C:['薯條＋飲料',45],D:['薯餅＋飲料',45],E:['雞塊＋飲料',50],F:['薯泥沙拉盒・停售',50]};
 function optsFor(m){let o=[];const add=(n,p=0)=>o.push([n,p]);
  if(m.kind==='bread'){if(!m.name.startsWith('嫩蛋花生培根'))add('加蛋',10);add('加起司',10);if(m.cat==='吐司')add('切邊');add('不加生菜');add('不加沙拉');add('不加醬');if(m.name.startsWith('巧克力卡啦雞')){add('原味卡拉');add('辣味卡拉')}}
  else if(m.kind==='pancake'){add('加起司',10);add('加醬油');add('加番茄醬');add('加甜辣醬');add('加胡椒');add('不要切')}
@@ -244,7 +244,7 @@ function selectedOpts(){return [...document.querySelectorAll('.opt:checked')].ma
 function comboDrinks(){return MENU.filter(m=>m.kind==='drink'&&m.price>=20)}
 function sauceVals(){return [...document.querySelectorAll('.pill.on')].map(e=>e.dataset.v)}
 function updateDlg(){let per=editing>=0?(cart[editing]?.period||period):period,base=current.price+selectedOpts().reduce((s,o)=>s+o.price,0),box=$('comboBox');
- if(eligible(current,base,per)&&!box.innerHTML){box.innerHTML=`<div class="combo"><div class="chead">${t('comboHead')} <small>${lang==='zh'?'單選':''}</small></div><label class="crow"><span><input type="radio" name="comboSel" value="" checked> ${t('noCombo')}</span></label>${Object.entries(COMBOS).map(([k,v])=>`<label class="crow"><span><input type="radio" name="comboSel" value="${k}"> ${k}${t('comboSuffix')}・${dcomboName(k,v[0]).replace(/＋飲料$/,'')}</span><b>+$${v[1]}</b></label>`).join('')}<div id="comboSauce"></div><div id="comboDetail"></div></div>`;
+ if(eligible(current,base,per)&&!box.innerHTML){box.innerHTML=`<div class="combo"><div class="chead">${t('comboHead')} <small>${lang==='zh'?'單選':''}</small></div><label class="crow"><span><input type="radio" name="comboSel" value="" checked> ${t('noCombo')}</span></label>${Object.entries(COMBOS).map(([k,v])=>`<label class="crow"><span><input type="radio" name="comboSel" value="${k}" ${k==='F'?'disabled':''}> ${k}${t('comboSuffix')}・${dcomboName(k,v[0]).replace(/＋飲料$/,'')}</span><b>+$${v[1]}</b></label>`).join('')}<div id="comboSauce"></div><div id="comboDetail"></div></div>`;
   document.querySelectorAll('[name=comboSel]').forEach(e=>e.onchange=()=>{let sw=$('comboSauce');if(sw)sw.dataset.code='';updateDlg()})}
  if(box.innerHTML&&!eligible(current,base,per))box.innerHTML='';
  let extra=0,c=document.querySelector('[name=comboSel]:checked')?.value||'';
@@ -354,7 +354,7 @@ let missing=future.filter(d=>{let a=d.split('-');return !announceRaw.includes((+
 if(missing.length){let ds=missing.slice().sort();let groups=[];ds.forEach(d=>{let g=groups[groups.length-1];if(g&&new Date(d)-new Date(g[g.length-1])===864e5)g.push(d);else groups.push([d])});let fmt=d=>{let a=d.split('-');let w='日一二三四五六'[new Date(+a[0],+a[1]-1,+a[2]).getDay()];return (+a[1])+'/'+(+a[2])+'（'+w+'）'};let note=groups.map(g=>g.length===1?fmt(g[0])+'店休一日':fmt(g[0])+'～'+fmt(g[g.length-1])+'店休'+g.length+'日').join('、')+'，造成不便，敬請見諒';announceRaw=announceRaw?announceRaw+'\n'+note:note}
 renderAnnounce();applyHours()}catch(e){$('connWarn').hidden=false}}
 
-const PAGE_VERSION='20261229-6';
+const PAGE_VERSION='20261230-7';
 async function checkVersion(){try{let r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});let t=await r.text();let m=t.match(/PAGE_VERSION='([^']+)'/);if(m&&m[1]!==PAGE_VERSION&&(!cart.length))location.reload()}catch(e){}}
 setInterval(checkVersion,60000);
 setLang(lang);loadAnnounce();setInterval(loadAnnounce,15000);
