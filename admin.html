@@ -179,14 +179,14 @@ function checks(id){try{return JSON.parse(localStorage.getItem('checks_'+id)||'[
 let _balCache={};async function fillMemberBalances(){for(let el of document.querySelectorAll('.memBal')){let ph=el.dataset.phone;if(!ph||el.dataset.done)continue;el.dataset.done=1;try{if(!(ph in _balCache)){let d=await memRpc('member_admin_info',{p_phone:ph});_balCache[ph]=d?d.balance:null}let b=_balCache[ph];if(b!=null)el.textContent='・餘額 $'+b+(b<0?'（欠款，請收錢儲值）':b<=200?'（餘額不多，提醒儲值）':'')}catch(e){}}}
 
 const DRINKS=new Set(['紅茶（中）','紅茶（大）','豆漿（中）','豆漿（大）','豆漿紅茶（中）','豆漿紅茶（大）','芝麻豆漿（中）','芝麻豆漿（大）','奶茶（中）','奶茶（大）','焦糖奶茶（中）','焦糖奶茶（大）','鮮奶茶（中）','鮮奶茶（大）','黑咖啡','特調咖啡','拿鐵咖啡','豆乳咖啡']);
-function buildLabels(o){let pk=o.pickup?(' 取'+String(o.pickup).slice(11,16)):'';let who=o.type==='內用'?('內用 桌'+(o.table_no||'')):(o.type+' '+(o.customer||''));let items=[];
+function buildLabels(o){let pk=o.pickup?(' 取'+String(o.pickup).slice(11,16)):'';let who=o.type==='內用'?('桌'+(o.table_no||'')):((o.customer||'').slice(0,3));let items=[];
  for(let x of (o.items||[])){if(x.pay==='member'||DRINKS.has(x.name))continue;let q=x.qty||1;
   let opts=[...(x.options||[]).map(v=>v.name),x.temp].filter(Boolean);
   if(x.combo&&x.combo.box)opts.push('歐姆蛋盒裝');
   if(x.note)opts.push('備註：'+x.note);
   // wrap options into lines of <=13 chars, never drop
   let lines=[],cur='';for(let t of opts.filter(Boolean)){if((cur+'・'+t).length>13&&cur){lines.push(cur);cur=t}else cur=cur?cur+'・'+t:t}if(cur)lines.push(cur);
-  for(let i=0;i<q;i++){items.push({head:o.code+' '+who+pk,title:x.name+' $'+x.unitPrice,body:lines.join('\n')});if(x.combo)items.push({head:o.code+' '+who+pk,title:x.combo.code+'餐 '+x.combo.name,body:[...(x.combo.sauce||[])].join('・')})}
+  for(let i=0;i<q;i++){items.push({head:o.code+' '+who+pk,title:x.name+' $'+x.unitPrice,body:lines.join('\n')});if(x.combo)items.push({head:o.code+' '+who+pk,title:x.combo.code+'餐 '+x.combo.name.replace('＋飲料','').replace('+飲料',''),body:[...(x.combo.sauce||[])].join('・')})}
  }
  items.forEach((l,i)=>l.num=(i+1)+'/'+items.length);return items}
 async function printLabels(id,quiet){let o=(window._orders||[]).find(x=>x.id===id);if(!o)return;let labels=buildLabels(o);
