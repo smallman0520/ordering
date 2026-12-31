@@ -145,7 +145,7 @@ input,select{font:inherit;padding:11px;width:100%;margin-top:5px;border:2px soli
 <script>document.write('<script src="menu.js?v='+Date.now()+'"><\/script>')</script><script>
 const SUPABASE_URL="https://dtddpdfdmvgvvvelpfzx.supabase.co";
 const SUPABASE_KEY="sb_publishable_vJ9FtuGkdc4uJgy9BT3L4A_A9cCiGxP";
-let period=(new Date()>=new Date(2027,0,1)&&[1,2,4,5].includes(new Date().getDay())&&new Date().getHours()>=14)?'afternoon':'morning',type='內用',cart=[],current=null,editing=-1,readySig='',prevCartCount=0;
+let period='afternoon',type='內用',cart=[],current=null,editing=-1,readySig='',prevCartCount=0;
 const $=id=>document.getElementById(id), money=n=>'$'+n;
 const validMobile=v=>/^09\d{8}$/.test(String(v||'').replace(/\D/g,''));
 let lang='zh';try{lang=localStorage.getItem('anz_lang')||'zh'}catch(e){}if(!['zh','en','vi'].includes(lang))lang='zh';
