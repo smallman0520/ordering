@@ -285,7 +285,7 @@ function applyHours(){if(openNow())return;
  document.querySelectorAll('#types button').forEach(b=>{if(b.dataset.t!=='預訂'){b.disabled=true;b.style.opacity=.4}else b.click()});
  let n=$('msg');n.dataset.closed='1';n.textContent=t('closedPre2');}
 applyHours();
-(function(){let d=new Date();if(d>=new Date(2027,0,1)&&[1,2,4,5].includes(d.getDay())&&d.getHours()>=14)setPeriod('afternoon')})();
+(function(){let d=new Date();let aftDay=d>=new Date(2027,0,1)&&[1,2,4,5].includes(d.getDay());let hol=['2027-1-1','2027-2-5','2027-2-8','2027-2-9','2027-2-10','2027-3-1','2027-4-5','2027-4-6','2027-5-1','2027-6-9','2027-9-15','2027-10-11'].includes(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate());let closeM=(d.getDay()===0||d.getDay()===6||hol)?690:630;if(aftDay&&(d.getHours()*60+d.getMinutes()>=closeM)){setPeriod('afternoon');$('morning').disabled=true;$('morning').style.opacity=.4;$('morning').textContent+='（下午不供應）'}if(aftDay&&(d.getHours()*60+d.getMinutes()<closeM)){$('afternoon').disabled=false}})();
 function cartSig(){return type+'|'+JSON.stringify(cart)}
 function goCheckout(field){let s=$('checkoutSec');
  if(field==='mPhone'||field==='mPin')$(field).scrollIntoView({behavior:'smooth',block:'center'});
@@ -358,7 +358,7 @@ let missing=future.filter(d=>{let a=d.split('-');return !announceRaw.includes((+
 if(missing.length){let groups=[],cur=[missing[0]];for(let i=1;i<missing.length;i++){let prev=new Date(missing[i-1]+'T00:00'),curD=new Date(missing[i]+'T00:00');if((curD-prev)/864e5===1)cur.push(missing[i]);else{groups.push(cur);cur=[missing[i]]}}groups.push(cur);let fmt=d=>{let a=d.split('-');let w='日一二三四五六'[new Date(+a[0],+a[1]-1,+a[2]).getDay()];return (+a[1])+'/'+(+a[2])+'（'+w+'）'};let note=groups.map(g=>g.length>1?fmt(g[0])+'～'+fmt(g[g.length-1])+' 店休'+g.length+'日':fmt(g[0])+' 店休一日').join('、')+'，造成不便，敬請見諒';announceRaw=announceRaw?announceRaw+'\n'+note:note}
 renderAnnounce();applyHours()}catch(e){$('connWarn').hidden=false}}
 
-const PAGE_VERSION='20270101-8';
+const PAGE_VERSION='20270101-11';
 async function checkVersion(){try{let r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});let t=await r.text();let m=t.match(/PAGE_VERSION='([^']+)'/);if(m&&m[1]!==PAGE_VERSION&&(!cart.length))location.reload()}catch(e){}}
 setInterval(checkVersion,60000);
 setLang(lang);loadAnnounce();setInterval(loadAnnounce,15000);
