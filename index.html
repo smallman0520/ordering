@@ -277,7 +277,7 @@ function closedDates(){let out=new Set(closedSetting.map(d=>{let a=d.split('-');
 announceRaw.split(/[，。；\n]/).forEach(seg=>{if(!/店休|休息|公休/.test(seg))return;let re=/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})|(\d{1,2})[\/月](\d{1,2})日?/g,m;while(m=re.exec(seg)){out.add((m[1]?+m[1]:y)+'-'+(+(m[2]||m[4]))+'-'+(+(m[3]||m[5])))}});
 return out}
 function isClosedDay(d){return closedDates().has(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())}
-function openNow(d=new Date()){if(isClosedDay(d))return false;let day=d.getDay(),m=d.getHours()*60+d.getMinutes(),weekend=day===0||day===6;
+function openNow(d=new Date()){if(isClosedDay(d))return false;let day=d.getDay(),m=d.getHours()*60+d.getMinutes(),holiday=['2027-1-1','2027-2-5','2027-2-8','2027-2-9','2027-2-10','2027-3-1','2027-4-5','2027-4-6','2027-5-1','2027-6-9','2027-9-15','2027-10-11'].includes(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()),weekend=day===0||day===6||holiday;
  let morning=m>=380&&m<=(weekend?690:630);
  let afternoon=d>=new Date(2027,0,1)&&[1,2,4,5].includes(day)&&m>=900&&m<=1080;
  return morning||afternoon}
@@ -357,7 +357,7 @@ let missing=future.filter(d=>{let a=d.split('-');return !announceRaw.includes((+
 if(missing.length){let note=missing.map(d=>{let a=d.split('-');let w='日一二三四五六'[new Date(+a[0],+a[1]-1,+a[2]).getDay()];return (+a[1])+'/'+(+a[2])+'（'+w+'）店休一日'}).join('、')+'，造成不便，敬請見諒';announceRaw=announceRaw?announceRaw+'\n'+note:note}
 renderAnnounce();applyHours()}catch(e){$('connWarn').hidden=false}}
 
-const PAGE_VERSION='20270101-5';
+const PAGE_VERSION='20270101-6';
 async function checkVersion(){try{let r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});let t=await r.text();let m=t.match(/PAGE_VERSION='([^']+)'/);if(m&&m[1]!==PAGE_VERSION&&(!cart.length))location.reload()}catch(e){}}
 setInterval(checkVersion,60000);
 setLang(lang);loadAnnounce();setInterval(loadAnnounce,15000);
