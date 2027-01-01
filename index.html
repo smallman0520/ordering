@@ -325,9 +325,10 @@ $('submit').onclick=async()=>{let{total,count}=renderCart(),msg=$('msg');msg.cla
   let body={code,type,customer:type==='內用'?null:$('customer').value.trim(),phone:type==='內用'?(paid?payPhone:null):$('phone').value.replace(/\D/g,''),table_no:type==='內用'?$('tableNo').value.trim():null,pickup:type==='預訂'?$('pickup').value:null,items,total,status:'new'};
   let r=await fetch(SUPABASE_URL+'/rest/v1/orders',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
   if(!r.ok)throw new Error(await r.text());
-  msg.textContent=t('sent',{code,n:count,m:money(total),note:payNote});msg.className='ok';$('doneBox').hidden=false;startStatus(code,body.phone,body.pickup);setTimeout(()=>$('doneBox').scrollIntoView({behavior:'smooth',block:'center'}),300);cart=[];readySig='';renderCart();goCheckout();if(paid){loadMember();$('mPin').value='';$('mPay').checked=false}}
+  try{localStorage.setItem('ananCustomer',JSON.stringify({name:$('customer').value.trim(),phone:body.phone||$('phone').value.replace(/\D/g,'')}))}catch(e){}msg.textContent=t('sent',{code,n:count,m:money(total),note:payNote});msg.className='ok';$('doneBox').hidden=false;startStatus(code,body.phone,body.pickup);setTimeout(()=>$('doneBox').scrollIntoView({behavior:'smooth',block:'center'}),300);cart=[];readySig='';renderCart();goCheckout();if(paid){loadMember();$('mPin').value='';$('mPay').checked=false}}
  catch(e){if(paid){await rpc('member_refund',{p_phone:payPhone,p_order_code:code,p_pin:$('mPin').value});msg.textContent=t('sendFailRefund')}else msg.textContent=t('sendFail');msg.className='err'}
  $('submit').disabled=false};
+try{let sv=JSON.parse(localStorage.getItem('ananCustomer')||'{}');if(sv.name)$('customer').value=sv.name;if(sv.phone){$('phone').value=sv.phone;let q=$('qPhone');if(q)q.value=sv.phone}}catch(e){}
 let stTimer=null;
 function startStatus(code,phone,pickup){$('stCode').textContent=code;let lb=$('lineSendBtn');if(lb)lb.href='https://line.me/R/share?text='+encodeURIComponent('我是訂單'+code+(phone?'，手機'+phone:'')+'，請通知我取餐');$('stPickup').textContent=pickup?('取餐時間 '+pickup.replace('T',' ')):'';let st=$('stState');st.textContent='準備中';st.style.background='#ff8c00';$('doneBox').style.background='#f2fff6';if(!phone)return;let poll=async()=>{try{let r=await fetch(SUPABASE_URL+'/rest/v1/rpc/lookup_order',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,p_phone:phone})});let o=await r.json();let row=Array.isArray(o)?o[0]:o;if(!row)return;let status=row.status||row.st;if(status==='ready'){st.textContent='✓ 可取餐了';st.style.background='#2ea043';$('doneBox').style.background='#e6f7ea';if(navigator.vibrate)navigator.vibrate([200,100,200]);clearInterval(stTimer)}else if(status==='done'){st.textContent='已取餐';st.style.background='#888';clearInterval(stTimer)}else if(status==='accepted'){st.textContent='準備中'}else if(status==='new'){st.textContent='店家還沒接單'}}catch(e){}};clearInterval(stTimer);poll();stTimer=setInterval(poll,15000)}
 $('qBtn').onclick=async()=>{let c='',p=$('qPhone').value.replace(/\D/g,''),m=$('qMsg');
@@ -356,7 +357,7 @@ let missing=future.filter(d=>{let a=d.split('-');return !announceRaw.includes((+
 if(missing.length){let note=missing.map(d=>{let a=d.split('-');let w='日一二三四五六'[new Date(+a[0],+a[1]-1,+a[2]).getDay()];return (+a[1])+'/'+(+a[2])+'（'+w+'）店休一日'}).join('、')+'，造成不便，敬請見諒';announceRaw=announceRaw?announceRaw+'\n'+note:note}
 renderAnnounce();applyHours()}catch(e){$('connWarn').hidden=false}}
 
-const PAGE_VERSION='20270101-4';
+const PAGE_VERSION='20270101-5';
 async function checkVersion(){try{let r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});let t=await r.text();let m=t.match(/PAGE_VERSION='([^']+)'/);if(m&&m[1]!==PAGE_VERSION&&(!cart.length))location.reload()}catch(e){}}
 setInterval(checkVersion,60000);
 setLang(lang);loadAnnounce();setInterval(loadAnnounce,15000);
